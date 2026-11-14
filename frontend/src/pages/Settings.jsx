@@ -8,13 +8,16 @@ import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
 import {
   Settings as SettingsIcon,
-  Database,
   Save,
-  Server,
   Globe,
   Clock,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Building,
+  School,
+  Phone,
+  Mail,
+  MapPin
 } from 'lucide-react';
 
 export const Settings = () => {
@@ -29,27 +32,23 @@ export const Settings = () => {
     academic_session_current: '2026',
     default_language: 'bn',
     date_format: 'DD/MM/YYYY',
-    time_format: '12h'
+    time_format: '12h',
+    contact_phone: '+880-1700-000000',
+    contact_email: 'info@mna-idm.edu.bd',
+    campus_address: 'Madrasha Complex, Post: Madrasha Gate, Bangladesh'
   });
 
-  const [health, setHealth] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const loadSettingsAndHealth = async () => {
+    const loadSettings = async () => {
       try {
         setLoading(true);
-        const [setRes, hthRes] = await Promise.all([
-          api.getSettings(),
-          api.getHealth()
-        ]);
-        if (setRes.success && setRes.data) {
-          setSettings(prev => ({ ...prev, ...setRes.data }));
-        }
-        if (hthRes.success && hthRes.data) {
-          setHealth(hthRes.data);
+        const res = await api.getSettings();
+        if (res.success && res.data) {
+          setSettings(prev => ({ ...prev, ...res.data }));
         }
       } catch (err) {
         console.error(err);
@@ -57,7 +56,7 @@ export const Settings = () => {
         setLoading(false);
       }
     };
-    loadSettingsAndHealth();
+    loadSettings();
   }, []);
 
   const handleSave = async (e) => {
@@ -66,7 +65,7 @@ export const Settings = () => {
       setSaving(true);
       setMessage('');
       await api.updateSettings(settings);
-      setMessage('Settings updated successfully!');
+      setMessage(language === 'bn' ? 'সেটিংস সফলভাবে সংরক্ষিত হয়েছে!' : 'Settings updated successfully!');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       setMessage('Failed to save settings: ' + err.message);
@@ -100,12 +99,12 @@ export const Settings = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Editable Form */}
+        {/* Left 2 Cols: Editable Institution Settings */}
         <div className="lg:col-span-2 space-y-6">
           {/* Institutional Profile */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <SettingsIcon className="w-4 h-4 text-emerald-600" />
+              <School className="w-4 h-4 text-emerald-600" />
               {t('settings.generalSettings')}
             </h3>
 
@@ -144,6 +143,25 @@ export const Settings = () => {
                 label={t('settings.madrassaType')}
                 value={settings.madrassa_type}
                 onChange={(e) => setSettings({ ...settings, madrassa_type: e.target.value })}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Official Contact Phone"
+                  value={settings.contact_phone}
+                  onChange={(e) => setSettings({ ...settings, contact_phone: e.target.value })}
+                />
+                <Input
+                  label="Official Contact Email"
+                  value={settings.contact_email}
+                  onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
+                />
+              </div>
+
+              <Input
+                label="Campus Address"
+                value={settings.campus_address}
+                onChange={(e) => setSettings({ ...settings, campus_address: e.target.value })}
               />
             </div>
           </div>
@@ -189,52 +207,47 @@ export const Settings = () => {
           </div>
         </div>
 
-        {/* Right Col: Server Environment & MariaDB Details */}
+        {/* Right Col: Institutional Accreditation & Status */}
         <div className="space-y-6">
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Database className="w-4 h-4 text-emerald-600" />
-              Hosting & Database Status
+              <Building className="w-4 h-4 text-emerald-600" />
+              Institutional Profile
             </h3>
 
             <div className="space-y-3 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/60">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Database Engine</span>
-                <span className="font-bold text-emerald-800 text-sm">MariaDB 11.4.13-MariaDB</span>
-                <span className="block text-[11px] text-slate-500 mt-0.5">InnoDB Storage Engine, UTF8MB4</span>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Education Board</span>
+                <span className="font-bold text-slate-900 text-sm">Bangladesh Madrasah Education Board</span>
+                <span className="block text-[11px] text-slate-500 mt-0.5">Dakhil & Tahfizul Quran Curriculum</span>
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/60 space-y-1.5 font-mono text-[11px]">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/60 space-y-2 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Server:</span>
-                  <span className="font-bold text-slate-800">s12018</span>
+                  <span className="text-slate-500">EIIN:</span>
+                  <span className="font-bold text-slate-800 font-mono">{settings.eiin_number}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Shared IP:</span>
-                  <span className="text-slate-800">209.42.27.76</span>
+                  <span className="text-slate-500">Established:</span>
+                  <span className="text-slate-800 font-semibold">1994</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Apache Version:</span>
-                  <span className="text-slate-800">2.4.71</span>
+                  <span className="text-slate-500">Session:</span>
+                  <span className="text-emerald-800 font-bold font-mono">{settings.academic_session_current}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Node Version:</span>
-                  <span className="text-slate-800">22.23.5 / {health?.nodeVersion || 'v22'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">OS Architecture:</span>
-                  <span className="text-slate-800">Linux el9 (x86_64)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Sendmail Path:</span>
-                  <span className="text-slate-800">/usr/sbin/sendmail</span>
+                  <span className="text-slate-500">Curriculum:</span>
+                  <span className="text-slate-800">Islamic & General Combined</span>
                 </div>
               </div>
 
               <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-emerald-900">
-                <span className="font-bold block text-[11px] mb-0.5">Production Hosting Ready:</span>
-                <p className="text-[10px] leading-relaxed text-emerald-800">
-                  Includes Apache .htaccess, Passenger Node runner, connection pool configuration, and MariaDB migration setup scripts.
+                <div className="flex items-center gap-2 mb-1">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                  <span className="font-bold text-xs">Security & Access Control</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-emerald-800">
+                  Role-based access control enabled. All administrative modifications are automatically recorded in the audit trail.
                 </p>
               </div>
             </div>

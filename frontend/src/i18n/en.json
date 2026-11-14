@@ -75,8 +75,8 @@
     "genderRatio": "Student Gender Distribution",
     "recentAdmissions": "Recent Admissions",
     "systemStatus": "System Status",
-    "dbConnected": "MariaDB 11.4 Active",
-    "dbStandby": "In-Memory Active"
+    "statusOnline": "Online",
+    "statusActive": "Active"
   },
   "students": {
     "title": "Student Management",
@@ -225,7 +225,6 @@
     "localization": "Localization & Formatting",
     "defaultLang": "Default Language",
     "dateFormat": "Preferred Date Format",
-    "timeFormat": "Preferred Time Format",
-    "dbServer": "MariaDB Hosting Connection Status"
+    "timeFormat": "Preferred Time Format"
   }
 }

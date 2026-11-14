@@ -56,20 +56,11 @@ export const updateSettings = async (req, res, next) => {
 
 export const getSystemHealth = async (req, res, next) => {
   try {
-    const dbStatus = getDbStatus();
     return apiResponse.success(res, {
       data: {
-        status: 'online',
-        uptime: process.uptime(),
-        environment: env.NODE_ENV,
-        database: dbStatus,
-        institution: {
-          name_en: env.INSTITUTION_NAME_EN,
-          name_bn: env.INSTITUTION_NAME_BN,
-          code: env.INSTITUTION_CODE
-        },
-        nodeVersion: process.version,
-        memoryUsage: process.memoryUsage()
+        status: 'healthy',
+        service: 'MNA-IDM Institutional API',
+        timestamp: new Date().toISOString()
       }
     });
   } catch (error) {

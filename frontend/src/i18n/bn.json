@@ -75,8 +75,8 @@
     "genderRatio": "শিক্ষার্থীদের জেন্ডার অনুপাত",
     "recentAdmissions": "সাম্প্রতিক ভর্তি হওয়া শিক্ষার্থী",
     "systemStatus": "সিস্টেম স্ট্যাটাস",
-    "dbConnected": "MariaDB ১১.৪ সক্রিয়",
-    "dbStandby": "ইন-মেমোরি সক্রিয়"
+    "statusOnline": "সক্রিয়",
+    "statusActive": "সচল"
   },
   "students": {
     "title": "শিক্ষার্থী ব্যবস্থাপনা",
@@ -225,7 +225,6 @@
     "localization": "ভাষা ও তারিখ বিন্যাস",
     "defaultLang": "ডিফল্ট ভাষা",
     "dateFormat": "তারিখের বিন্যাস",
-    "timeFormat": "সময়ের বিন্যাস",
-    "dbServer": "MariaDB ডাটাবেস সার্ভার সংযোগ অবস্থা"
+    "timeFormat": "সময়ের বিন্যাস"
   }
 }

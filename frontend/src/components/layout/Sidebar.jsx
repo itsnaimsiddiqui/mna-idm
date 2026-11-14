@@ -101,15 +101,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
         {/* Sidebar Footer info */}
         <div className="p-4 border-t border-slate-100 bg-slate-50/50">
           <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-[11px] font-semibold text-slate-700">MariaDB 11.4 Engine</span>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span className="text-[11px] font-semibold text-slate-800 font-bangla">{t('app.fullName')}</span>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight">
-              Host: s12018 (Apache / cPanel)
-            </p>
-            <p className="text-[10px] text-emerald-700 font-medium mt-1">
-              {t('app.version')}
+            <p className="text-[10px] text-slate-500">
+              {t('app.eiin')} • {t('app.version')}
             </p>
           </div>
         </div>

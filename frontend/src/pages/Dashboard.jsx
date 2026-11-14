@@ -17,8 +17,6 @@ import {
   PlusCircle,
   Award,
   ArrowRight,
-  Database,
-  ExternalLink,
   CreditCard
 } from 'lucide-react';
 
@@ -121,10 +119,10 @@ export const Dashboard = () => {
           <Button
             variant="secondary"
             size="sm"
-            icon={Database}
-            onClick={() => navigate('/settings')}
+            icon={Calendar}
+            onClick={() => navigate('/schedule')}
           >
-            MariaDB 11.4
+            {t('nav.schedule')}
           </Button>
           <Button
             variant="primary"
@@ -302,7 +300,7 @@ export const Dashboard = () => {
               <span>{t('dashboard.systemStatus')}</span>
               <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
                 <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                {t('dashboard.dbConnected')}
+                {language === 'bn' ? 'সিস্টেম সক্রিয়' : 'System Online'}
               </span>
             </div>
           </div>
