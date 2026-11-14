@@ -1,7 +1,10 @@
+import http from 'http';
 import app from './app.js';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 import { checkDatabaseHealth } from './config/db.js';
+
+let activeServer = null;
 
 const startServer = async () => {
   logger.info('=====================================================');
@@ -18,17 +21,38 @@ const startServer = async () => {
     logger.info(`Production Tip: To run MariaDB migrations on hosting server, execute: npm run db:setup`);
   }
 
-  const server = app.listen(env.PORT, env.HOST, () => {
-    logger.info(`MNA-IDM Server running at http://${env.HOST}:${env.PORT}`);
-    logger.info(`API Base URL: http://localhost:${env.PORT}/api`);
-  });
+  const startListening = (port) => {
+    const srv = http.createServer(app);
+
+    srv.once('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        logger.warn(`Port ${port} is already in use (on macOS, port 5000 is occupied by AirPlay Receiver). Retrying on port ${port + 1}...`);
+        startListening(port + 1);
+      } else {
+        logger.error('Fatal Server Listen Error:', err);
+        process.exit(1);
+      }
+    });
+
+    srv.listen(port, env.HOST, () => {
+      activeServer = srv;
+      logger.info(`MNA-IDM Server successfully running at http://${env.HOST}:${port}`);
+      logger.info(`API Base URL: http://localhost:${port}/api`);
+    });
+  };
+
+  startListening(env.PORT);
 
   const gracefulShutdown = (signal) => {
     logger.info(`Received ${signal}. Shutting down gracefully...`);
-    server.close(() => {
-      logger.info('HTTP server closed.');
+    if (activeServer) {
+      activeServer.close(() => {
+        logger.info('HTTP server closed.');
+        process.exit(0);
+      });
+    } else {
       process.exit(0);
-    });
+    }
   };
 
   process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
