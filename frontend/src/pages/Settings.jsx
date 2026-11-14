@@ -27,7 +27,7 @@ export const Settings = () => {
     institution_name_en: 'Mowlavi Nazir Ahmed Ideal Dakhil Madrasha',
     institution_name_bn: 'মৌলভী নাজির আহমেদ আইডিয়াল দাখিল মাদ্রাসা',
     institution_code: 'MNA-IDM',
-    eiin_number: '135241',
+    eiin_number: '131835',
     madrassa_type: 'Dakhil (Co-education & Hifz Branch)',
     academic_session_current: '2026',
     default_language: 'bn',

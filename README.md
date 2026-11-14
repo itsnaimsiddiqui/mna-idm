@@ -8,7 +8,7 @@
 
 ## 🌟 Overview / প্রকল্পের সারসংক্ষেপ
 
-**MNA-IDM** is a production-grade, enterprise-ready Education Management Information System designed specifically for **Mowlavi Nazir Ahmed Ideal Dakhil Madrasha (EIIN: 135241)**. 
+**MNA-IDM** is a production-grade, enterprise-ready Education Management Information System designed specifically for **Mowlavi Nazir Ahmed Ideal Dakhil Madrasha (EIIN: 131835)**. 
 
 Built strictly following the official **Phase 1 Requirements & Field Specification** document, the application provides an ultra-clean, modern white UX design, bilingual (English & Bengali) capabilities, instant search, automatic unique identifier generation, student-family linking, printable official ID cards with barcode/QR verification, and seamless compatibility with **Node.js 22** and **MariaDB 11.4.13** on Apache/cPanel production hosting environments.
 

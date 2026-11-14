@@ -689,7 +689,7 @@ export class MemoryStore {
       { id: 1, setting_key: 'institution_name_en', setting_value: 'Mowlavi Nazir Ahmed Ideal Dakhil Madrasha', category: 'general' },
       { id: 2, setting_key: 'institution_name_bn', setting_value: 'মৌলভী নাজির আহমেদ আইডিয়াল দাখিল মাদ্রাসা', category: 'general' },
       { id: 3, setting_key: 'institution_code', setting_value: 'MNA-IDM', category: 'general' },
-      { id: 4, setting_key: 'eiin_number', setting_value: '135241', category: 'general' },
+      { id: 4, setting_key: 'eiin_number', setting_value: '131835', category: 'general' },
       { id: 5, setting_key: 'madrassa_type', setting_value: 'Dakhil (Co-education & Hifz Branch)', category: 'general' },
       { id: 6, setting_key: 'academic_session_current', setting_value: '2026', category: 'academic' },
       { id: 7, setting_key: 'default_language', setting_value: 'bn', category: 'localization' },

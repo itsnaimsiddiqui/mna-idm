@@ -52,7 +52,7 @@ export const IDCardModal = ({ isOpen, onClose, student, t }) => {
               <div className="text-left">
                 <h4 className="text-xs font-bold leading-tight tracking-wide font-bangla">মৌলভী নাজির আহমেদ আইডিয়াল দাখিল মাদ্রাসা</h4>
                 <p className="text-[9px] text-emerald-100 font-medium">Mowlavi Nazir Ahmed Ideal Dakhil Madrasha</p>
-                <p className="text-[8px] text-emerald-200">EIIN: 135241 | Estd. 1994</p>
+                <p className="text-[8px] text-emerald-200">EIIN: 131835 | Estd. 1994</p>
               </div>
             </div>
           </div>

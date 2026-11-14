@@ -340,7 +340,7 @@ INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `category`)
 (1, 'institution_name_en', 'Mowlavi Nazir Ahmed Ideal Dakhil Madrasha', 'general'),
 (2, 'institution_name_bn', 'মৌলভী নাজির আহমেদ আইডিয়াল দাখিল মাদ্রাসা', 'general'),
 (3, 'institution_code', 'MNA-IDM', 'general'),
-(4, 'eiin_number', '135241', 'general'),
+(4, 'eiin_number', '131835', 'general'),
 (5, 'madrassa_type', 'Dakhil (Co-education & Hifz Branch)', 'general'),
 (6, 'academic_session_current', '2026', 'academic'),
 (7, 'default_language', 'bn', 'localization'),
