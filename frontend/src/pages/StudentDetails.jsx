@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import { PageHeader } from '../components/common/PageHeader';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { Modal } from '../components/common/Modal';
+import { Input } from '../components/common/Input';
+import { Select } from '../components/common/Select';
 import { IDCardModal } from '../components/students/IDCardModal';
 import { formatDate } from '../utils/formatters';
 import {
@@ -20,7 +23,9 @@ import {
   FileText,
   Calendar,
   CheckCircle2,
-  Download
+  Download,
+  Edit,
+  Plus
 } from 'lucide-react';
 
 export const StudentDetails = () => {
@@ -29,26 +34,144 @@ export const StudentDetails = () => {
   const { t, language } = useLanguage();
 
   const [student, setStudent] = useState(null);
+  const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [isIdCardOpen, setIsIdCardOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchStudent = async () => {
-      try {
-        setLoading(true);
-        const res = await api.getStudentById(id);
-        if (res.success && res.data) {
-          setStudent(res.data);
-        }
-      } catch (err) {
-        console.error('Failed to load student:', err);
-      } finally {
-        setLoading(false);
+  // Modals state
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddCertModalOpen, setIsAddCertModalOpen] = useState(false);
+  const [isAddDiscModalOpen, setIsAddDiscModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [modalError, setModalError] = useState('');
+
+  // Form states
+  const [editForm, setEditForm] = useState({});
+  const [certForm, setCertForm] = useState({
+    title: '',
+    issuing_authority: '',
+    issue_date: new Date().toISOString().slice(0, 10),
+    file: null
+  });
+  const [discForm, setDiscForm] = useState({
+    action_taken: 'Verbal Warning',
+    incident_description: '',
+    action_date: new Date().toISOString().slice(0, 10),
+    action_taken_by: 'Madrasah Discipline Committee'
+  });
+
+  const fetchStudent = async () => {
+    try {
+      setLoading(true);
+      const [res, clsRes] = await Promise.all([
+        api.getStudentById(id),
+        api.getClasses()
+      ]);
+      if (res.success && res.data) {
+        setStudent(res.data);
+        setEditForm({
+          full_name_en: res.data.full_name_en || '',
+          full_name_bn: res.data.full_name_bn || '',
+          gender: res.data.gender || 'male',
+          date_of_birth: res.data.date_of_birth ? res.data.date_of_birth.slice(0, 10) : '',
+          admission_date: res.data.admission_date ? res.data.admission_date.slice(0, 10) : '',
+          current_class_id: res.data.current_class_id || '',
+          blood_group: res.data.blood_group || '',
+          present_address: res.data.present_address || '',
+          permanent_address: res.data.permanent_address || '',
+          current_status: res.data.current_status || 'active',
+          notes: res.data.notes || ''
+        });
       }
-    };
+      if (clsRes.success) {
+        setClasses(clsRes.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to load student:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchStudent();
   }, [id]);
+
+  const handleUpdateStudent = async (e) => {
+    e.preventDefault();
+    setModalError('');
+    try {
+      setSubmitting(true);
+      await api.updateStudent(id, editForm);
+      setIsEditModalOpen(false);
+      fetchStudent();
+    } catch (err) {
+      setModalError(err.message || 'Update failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAddCertSubmit = async (e) => {
+    e.preventDefault();
+    setModalError('');
+    if (!certForm.title || !certForm.issue_date) {
+      setModalError('Title and Issue Date are required');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const data = new FormData();
+      data.append('student_id', id);
+      data.append('title', certForm.title);
+      data.append('issuing_authority', certForm.issuing_authority || 'Madrasah Board');
+      data.append('issue_date', certForm.issue_date);
+      if (certForm.file) data.append('file', certForm.file);
+
+      await api.addStudentCertificate(data);
+      setIsAddCertModalOpen(false);
+      setCertForm({
+        title: '',
+        issuing_authority: '',
+        issue_date: new Date().toISOString().slice(0, 10),
+        file: null
+      });
+      fetchStudent();
+    } catch (err) {
+      setModalError(err.message || 'Failed to upload certificate');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAddDiscSubmit = async (e) => {
+    e.preventDefault();
+    setModalError('');
+    if (!discForm.action_taken || !discForm.incident_description || !discForm.action_date) {
+      setModalError('Please fill all mandatory fields');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      await api.addStudentDisciplinary({
+        student_id: Number(id),
+        ...discForm
+      });
+      setIsAddDiscModalOpen(false);
+      setDiscForm({
+        action_taken: 'Verbal Warning',
+        incident_description: '',
+        action_date: new Date().toISOString().slice(0, 10),
+        action_taken_by: 'Madrasah Discipline Committee'
+      });
+      fetchStudent();
+    } catch (err) {
+      setModalError(err.message || 'Failed to log disciplinary action');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -82,14 +205,25 @@ export const StudentDetails = () => {
           {t('common.back')}
         </Button>
 
-        <Button
-          variant="primary"
-          size="sm"
-          icon={CreditCard}
-          onClick={() => setIsIdCardOpen(true)}
-        >
-          {t('students.idCard')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={Edit}
+            onClick={() => setIsEditModalOpen(true)}
+          >
+            {language === 'bn' ? 'শিক্ষার্থীর তথ্য সম্পাদনা' : 'Edit Profile'}
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
+            icon={CreditCard}
+            onClick={() => setIsIdCardOpen(true)}
+          >
+            {t('students.idCard')}
+          </Button>
+        </div>
       </div>
 
       {/* Profile Header Card */}
@@ -98,7 +232,7 @@ export const StudentDetails = () => {
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 rounded-2xl bg-slate-100 border-2 border-emerald-500/20 overflow-hidden flex items-center justify-center text-slate-300 shadow-xs">
               {student.photo_url ? (
-                <img src={student.photo_url} alt="" className="w-full h-full object-cover" />
+                <img src={getAssetUrl(student.photo_url)} alt="" className="w-full h-full object-cover" />
               ) : (
                 <User className="w-10 h-10 text-slate-300" />
               )}
@@ -402,10 +536,10 @@ export const StudentDetails = () => {
               <p className="text-xs text-slate-500">Official sanad, awards and attachments</p>
             </div>
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
-              icon={Download}
-              onClick={() => navigate('/performance?action=cert')}
+              icon={Plus}
+              onClick={() => setIsAddCertModalOpen(true)}
             >
               Upload Certificate
             </Button>
@@ -413,7 +547,7 @@ export const StudentDetails = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {!student.certificates || student.certificates.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 col-span-2 text-center">No certificates uploaded yet.</p>
+              <p className="text-xs text-slate-400 py-6 col-span-2 text-center italic">No certificates uploaded yet.</p>
             ) : (
               student.certificates.map(cert => (
                 <div key={cert.id} className="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
@@ -429,7 +563,7 @@ export const StudentDetails = () => {
                   </div>
                   {cert.file_url && (
                     <a
-                      href={cert.file_url}
+                      href={getAssetUrl(cert.file_url)}
                       target="_blank"
                       rel="noreferrer"
                       className="p-2 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 transition-colors"
@@ -452,6 +586,14 @@ export const StudentDetails = () => {
               <h3 className="text-sm font-bold text-slate-900">{t('students.disciplinary')}</h3>
               <p className="text-xs text-slate-500">Discipline records and institutional resolutions</p>
             </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Plus}
+              onClick={() => setIsAddDiscModalOpen(true)}
+            >
+              Log Disciplinary Action
+            </Button>
           </div>
 
           <div className="space-y-3">
@@ -477,6 +619,287 @@ export const StudentDetails = () => {
           </div>
         </div>
       )}
+
+      {/* ID Card Modal */}
+      <IDCardModal
+        isOpen={isIdCardOpen}
+        onClose={() => setIsIdCardOpen(false)}
+        student={student}
+        t={t}
+      />
+
+      {/* ======================================================== */}
+      {/* MODAL 1: EDIT STUDENT PROFILE */}
+      {/* ======================================================== */}
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title={language === 'bn' ? 'শিক্ষার্থীর তথ্য সম্পাদনা' : 'Edit Student Profile'}
+        subtitle={`${student.full_name_bn} (${student.student_id})`}
+        maxWidth="max-w-2xl"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setIsEditModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="primary" loading={submitting} onClick={handleUpdateStudent}>
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={handleUpdateStudent} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+          {modalError && (
+            <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+              {modalError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label={t('students.nameEn')}
+              value={editForm.full_name_en}
+              onChange={(e) => setEditForm({ ...editForm, full_name_en: e.target.value })}
+              required
+            />
+            <Input
+              label={t('students.nameBn')}
+              value={editForm.full_name_bn}
+              onChange={(e) => setEditForm({ ...editForm, full_name_bn: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Select
+              label={t('students.gender')}
+              value={editForm.gender}
+              onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}
+              required
+            >
+              <option value="male">{t('common.male')}</option>
+              <option value="female">{t('common.female')}</option>
+            </Select>
+
+            <Input
+              label={t('students.dob')}
+              type="date"
+              value={editForm.date_of_birth}
+              onChange={(e) => setEditForm({ ...editForm, date_of_birth: e.target.value })}
+              required
+            />
+
+            <Input
+              label={t('students.admissionDate')}
+              type="date"
+              value={editForm.admission_date}
+              onChange={(e) => setEditForm({ ...editForm, admission_date: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Select
+              label={t('students.currentClass')}
+              value={editForm.current_class_id}
+              onChange={(e) => setEditForm({ ...editForm, current_class_id: e.target.value })}
+              required
+            >
+              <option value="">-- {t('students.selectClass')} --</option>
+              {classes.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name_bn || c.name_en} ({c.class_code})
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              label="Blood Group"
+              value={editForm.blood_group}
+              onChange={(e) => setEditForm({ ...editForm, blood_group: e.target.value })}
+            >
+              <option value="">Unknown</option>
+              {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map(bg => (
+                <option key={bg} value={bg}>{bg}</option>
+              ))}
+            </Select>
+
+            <Select
+              label={t('common.status')}
+              value={editForm.current_status}
+              onChange={(e) => setEditForm({ ...editForm, current_status: e.target.value })}
+              required
+            >
+              <option value="active">{t('common.active')}</option>
+              <option value="inactive">{t('common.inactive')}</option>
+              <option value="graduated">{t('common.graduated')}</option>
+              <option value="left">{t('common.left')}</option>
+              <option value="suspended">{t('common.suspended')}</option>
+            </Select>
+          </div>
+
+          <Input
+            label={t('students.presentAddress')}
+            value={editForm.present_address}
+            onChange={(e) => setEditForm({ ...editForm, present_address: e.target.value })}
+            required
+          />
+
+          <Input
+            label={t('students.permanentAddress')}
+            value={editForm.permanent_address}
+            onChange={(e) => setEditForm({ ...editForm, permanent_address: e.target.value })}
+          />
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              {t('common.notes')}
+            </label>
+            <textarea
+              rows={2}
+              value={editForm.notes}
+              onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+            />
+          </div>
+        </form>
+      </Modal>
+
+      {/* ======================================================== */}
+      {/* MODAL 2: ADD CERTIFICATE / SANAD */}
+      {/* ======================================================== */}
+      <Modal
+        isOpen={isAddCertModalOpen}
+        onClose={() => setIsAddCertModalOpen(false)}
+        title="Upload Student Certificate / Sanad"
+        subtitle={student.full_name_bn}
+        maxWidth="max-w-md"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setIsAddCertModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="primary" loading={submitting} onClick={handleAddCertSubmit}>
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={handleAddCertSubmit} className="space-y-3">
+          {modalError && (
+            <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+              {modalError}
+            </div>
+          )}
+
+          <Input
+            label="Certificate / Sanad Title"
+            placeholder="e.g. Hifz Completion Sanad, Qirat Competition 1st Prize"
+            value={certForm.title}
+            onChange={(e) => setCertForm({ ...certForm, title: e.target.value })}
+            required
+          />
+
+          <Input
+            label="Issuing Authority / Board"
+            placeholder="e.g. Bangladesh Tahfizul Quran Board, Madrasah Committee"
+            value={certForm.issuing_authority}
+            onChange={(e) => setCertForm({ ...certForm, issuing_authority: e.target.value })}
+          />
+
+          <Input
+            label="Issue Date"
+            type="date"
+            value={certForm.issue_date}
+            onChange={(e) => setCertForm({ ...certForm, issue_date: e.target.value })}
+            required
+          />
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Certificate Document (PDF or Image)
+            </label>
+            <input
+              type="file"
+              accept=".pdf,image/*"
+              onChange={(e) => setCertForm({ ...certForm, file: e.target.files[0] })}
+              className="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+          </div>
+        </form>
+      </Modal>
+
+      {/* ======================================================== */}
+      {/* MODAL 3: LOG DISCIPLINARY ACTION */}
+      {/* ======================================================== */}
+      <Modal
+        isOpen={isAddDiscModalOpen}
+        onClose={() => setIsAddDiscModalOpen(false)}
+        title="Log Disciplinary Action"
+        subtitle={student.full_name_bn}
+        maxWidth="max-w-md"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setIsAddDiscModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="primary" loading={submitting} onClick={handleAddDiscSubmit}>
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={handleAddDiscSubmit} className="space-y-3">
+          {modalError && (
+            <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+              {modalError}
+            </div>
+          )}
+
+          <Select
+            label="Action Taken"
+            value={discForm.action_taken}
+            onChange={(e) => setDiscForm({ ...discForm, action_taken: e.target.value })}
+            required
+          >
+            <option value="Verbal Warning">Verbal Warning (মৌখিক সতর্কবার্তা)</option>
+            <option value="Written Warning to Guardian">Written Warning to Guardian (অভিভাবককে চিঠি)</option>
+            <option value="Detention / Extra Class">Detention / Extra Class</option>
+            <option value="Temporary Suspension">Temporary Suspension (সাময়িক বরখাস্ত)</option>
+            <option value="Expulsion">Expulsion</option>
+          </Select>
+
+          <Input
+            label="Action Date"
+            type="date"
+            value={discForm.action_date}
+            onChange={(e) => setDiscForm({ ...discForm, action_date: e.target.value })}
+            required
+          />
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Incident Description & Reason
+            </label>
+            <textarea
+              rows={3}
+              value={discForm.incident_description}
+              onChange={(e) => setDiscForm({ ...discForm, incident_description: e.target.value })}
+              placeholder="Provide context and nature of disciplinary violation..."
+              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+              required
+            />
+          </div>
+
+          <Input
+            label="Authorized Reporter / Decided By"
+            placeholder="e.g. Head Mowlana, Madrasah Discipline Committee"
+            value={discForm.action_taken_by}
+            onChange={(e) => setDiscForm({ ...discForm, action_taken_by: e.target.value })}
+            required
+          />
+        </form>
+      </Modal>
 
       {/* ID Card Modal */}
       <IDCardModal

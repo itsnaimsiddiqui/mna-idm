@@ -26,6 +26,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Trust first reverse proxy (Nginx / Apache) for accurate client IPs in rate limiting & audit logs
+app.set('trust proxy', 1);
+
 // Security & Optimization Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
@@ -67,6 +70,18 @@ app.use('/api/performance', performanceRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/audit', auditRoutes);
+
+// Root welcoming endpoint
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    message: 'MNA-IDM Backend API Server is running successfully',
+    institution: env.INSTITUTION_NAME_EN,
+    institution_bn: env.INSTITUTION_NAME_BN,
+    code: env.INSTITUTION_CODE,
+    healthCheck: '/api/health'
+  });
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

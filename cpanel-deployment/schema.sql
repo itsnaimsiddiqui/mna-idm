@@ -172,7 +172,22 @@ CREATE TABLE IF NOT EXISTS `subjects` (
   INDEX `idx_subjects_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 10. Class Schedule
+-- 10. Teacher Class Assignments (Multi-Class & Role mapping)
+CREATE TABLE IF NOT EXISTS `teacher_class_assignments` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `teacher_id` INT NOT NULL,
+  `class_id` INT NOT NULL,
+  `role` ENUM('class_teacher', 'subject_teacher', 'assistant_teacher') DEFAULT 'subject_teacher',
+  `academic_year` VARCHAR(20) NOT NULL DEFAULT '2026',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_tca_teacher` FOREIGN KEY (`teacher_id`) REFERENCES `teachers`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_tca_class` FOREIGN KEY (`class_id`) REFERENCES `classes`(`id`) ON DELETE CASCADE,
+  UNIQUE KEY `uk_teacher_class_year` (`teacher_id`, `class_id`, `academic_year`),
+  INDEX `idx_tca_teacher` (`teacher_id`),
+  INDEX `idx_tca_class` (`class_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11. Class Schedule
 CREATE TABLE IF NOT EXISTS `class_schedules` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `schedule_id_code` VARCHAR(50) NOT NULL UNIQUE,
@@ -368,13 +383,45 @@ ON DUPLICATE KEY UPDATE `name_en` = VALUES(`name_en`);
 
 -- Subjects
 INSERT INTO `subjects` (`id`, `subject_id_code`, `name_en`, `name_bn`, `subject_code`, `class_id`, `assigned_teacher_id`, `subject_type`, `status`, `notes`) VALUES
-(1, 'SUB-QUR-101', 'Quran Mazid & Tajweed', 'কুরআন মাজীদ ও তাজবীদ', 'QUR-101', 3, 2, 'core', 'active', 'Compulsory core subject with practical oral recitation.'),
-(2, 'SUB-HAD-102', 'Hadith Sharif & Usulul Hadith', 'হাদীস শরীফ ও উসূলে হাদীস', 'HAD-102', 3, 1, 'core', 'active', 'Selected selections from Mishkat al-Masabih.'),
-(3, 'SUB-ARB-103', 'Arabic 1st Paper (Adab & Qawaid)', 'আরবি ১ম পত্র (সাহিত্য ও ব্যাকরণ)', 'ARB-103', 3, 3, 'madrasah_specific', 'active', 'Classical Arabic prose, poetry and morphology.'),
-(4, 'SUB-MTH-104', 'General Mathematics', 'সাধারণ গণিত', 'MTH-104', 3, 4, 'general', 'active', 'National curriculum board mathematics.'),
-(5, 'SUB-ENG-105', 'English (Communicative & Grammar)', 'ইংরেজি', 'ENG-105', 3, 5, 'general', 'active', 'Reading, writing and conversational English.'),
-(6, 'SUB-HIFZ-001', 'Quran Memorization & Revision (Dhor)', 'হিফজ ও পুনরাবৃত্তি (দোড়)', 'HIFZ-001', 1, 2, 'madrasah_specific', 'active', 'Sabak, Sabki, and Amokhta evaluation.')
+(1, 'SUB-HIFZ-001', 'Quran Memorization & Revision (Dhor)', 'হিফজ ও পুনরাবৃত্তি (দোড়)', 'HIFZ-001', 1, 2, 'madrasah_specific', 'active', 'Sabak, Sabki, and Amokhta evaluation.'),
+(2, 'SUB-HIFZ-002', 'Hifz Tajweed & Makhraj Rules', 'হিফজ তাজবীদ ও মাখরাজ', 'HIFZ-002', 1, 2, 'madrasah_specific', 'active', 'Pronunciation and rules of recitation.'),
+(3, 'SUB-HIFZ-003', 'Daily Sunnah & Masayil', 'দৈনন্দিন সুন্নত ও মাসআলা', 'HIFZ-003', 1, 1, 'core', 'active', 'Fundamental rulings and prophetic manners.'),
+(4, 'SUB-NAZ-001', 'Quran Nazera Tilawat', 'কুরআন নাজেরা তিলাওয়াত', 'NAZ-001', 2, 2, 'madrasah_specific', 'active', 'Fluent sight-reading of the Holy Quran.'),
+(5, 'SUB-NAZ-002', 'Elementary Noorani Qaida & Tajweed', 'নূরানী কায়দা ও তাজবীদ শিক্ষা', 'NAZ-002', 2, 3, 'madrasah_specific', 'active', 'Letter recognition and phonetic rules.'),
+(6, 'SUB-QUR-101', 'Quran Mazid & Tajweed', 'কুরআন মাজীদ ও তাজবীদ', 'QUR-101', 3, 2, 'core', 'active', 'Compulsory core subject with practical oral recitation.'),
+(7, 'SUB-HAD-102', 'Hadith Sharif & Usulul Hadith', 'হাদীস শরীফ ও উসূলে হাদীস', 'HAD-102', 3, 1, 'core', 'active', 'Selected selections from Mishkat al-Masabih.'),
+(8, 'SUB-ARB-103', 'Arabic 1st Paper (Adab & Qawaid)', 'আরবি ১ম পত্র (সাহিত্য ও ব্যাকরণ)', 'ARB-103', 3, 3, 'madrasah_specific', 'active', 'Classical Arabic prose, poetry and morphology.'),
+(9, 'SUB-MTH-104', 'General Mathematics', 'সাধারণ গণিত', 'MTH-104', 3, 4, 'general', 'active', 'National curriculum board mathematics.'),
+(10, 'SUB-ENG-105', 'English (Communicative & Grammar)', 'ইংরেজি', 'ENG-105', 3, 5, 'general', 'active', 'Reading, writing and conversational English.'),
+(11, 'SUB-FIQ-106', 'Al-Fiqh 1st Paper (Kuduri)', 'আল-ফিকহ ১ম পত্র (কুদূরী)', 'FIQ-106', 3, 1, 'madrasah_specific', 'active', 'Islamic jurisprudence and Hanafi law.'),
+(12, 'SUB-QUR-201', 'Quran Mazid & Tafsir (Jalalayn)', 'কুরআন মাজীদ ও তাফসীর (জালালাইন)', 'QUR-201', 4, 1, 'core', 'active', 'Tafsir study for board candidates.'),
+(13, 'SUB-ARB-202', 'Arabic 2nd Paper (Insha & Nahw)', 'আরবি ২য় পত্র (ইনশা ও নাহু)', 'ARB-202', 4, 3, 'madrasah_specific', 'active', 'Arabic essay writing and advanced grammar.'),
+(14, 'SUB-MTH-203', 'Higher Mathematics', 'উচ্চতর গণিত', 'MTH-203', 4, 4, 'elective', 'active', 'Geometry, calculus and coordinate math.'),
+(15, 'SUB-ENG-204', 'English 2nd Paper', 'ইংরেজি ২য় পত্র', 'ENG-204', 4, 5, 'general', 'active', 'Applied grammar and composition.'),
+(16, 'SUB-EBT-301', 'Quran & Tajweed (Ebtedayee)', 'কুরআন ও তাজবীদ (ইবতেদায়ী)', 'EBT-301', 5, 3, 'core', 'active', 'Primary completion Quran syllabus.'),
+(17, 'SUB-EBT-302', 'Elementary Mathematics', 'প্রাথমিক গণিত', 'EBT-302', 5, 4, 'general', 'active', 'Primary Board Mathematics.'),
+(18, 'SUB-EBT-303', 'Elementary English', 'প্রাথমিক ইংরেজি', 'EBT-303', 5, 5, 'general', 'active', 'Ebtedayee board English.')
 ON DUPLICATE KEY UPDATE `name_en` = VALUES(`name_en`);
+
+-- Teacher Class Assignments
+INSERT INTO `teacher_class_assignments` (`id`, `teacher_id`, `class_id`, `role`, `academic_year`) VALUES
+(1, 1, 4, 'class_teacher', '2026'),
+(2, 1, 3, 'subject_teacher', '2026'),
+(3, 1, 1, 'subject_teacher', '2026'),
+(4, 2, 1, 'class_teacher', '2026'),
+(5, 2, 2, 'class_teacher', '2026'),
+(6, 2, 3, 'subject_teacher', '2026'),
+(7, 3, 5, 'class_teacher', '2026'),
+(8, 3, 4, 'subject_teacher', '2026'),
+(9, 3, 3, 'subject_teacher', '2026'),
+(10, 3, 2, 'subject_teacher', '2026'),
+(11, 4, 3, 'class_teacher', '2026'),
+(12, 4, 4, 'subject_teacher', '2026'),
+(13, 4, 5, 'subject_teacher', '2026'),
+(14, 5, 3, 'subject_teacher', '2026'),
+(15, 5, 4, 'subject_teacher', '2026'),
+(16, 5, 5, 'subject_teacher', '2026')
+ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
 
 -- Families
 INSERT INTO `families` (`id`, `family_code`, `family_name`, `notes`) VALUES
@@ -419,11 +466,11 @@ INSERT INTO `class_schedules` (`id`, `schedule_id_code`, `class_id`, `subject_id
 ON DUPLICATE KEY UPDATE `schedule_id_code` = VALUES(`schedule_id_code`);
 
 -- Users (Default password for all demo accounts is 'admin123' hashed with bcrypt)
--- Hash: $2b$10$wN0oGsz4O77jP.x75X/zUu3m9H1Jvh9O8oH.Bfv6e9w7Tvh1gq32K
+-- Hash: $2b$10$s0G6kXhdiH77Je8DjWp9RuRkQl69R4DX.aIX/YP40CLttKJI8bH5S
 INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `role`, `teacher_id`, `student_id`, `full_name_en`, `full_name_bn`, `phone`, `is_active`) VALUES
-(1, 'admin', 'admin@mna-idm.edu.bd', '$2b$10$wN0oGsz4O77jP.x75X/zUu3m9H1Jvh9O8oH.Bfv6e9w7Tvh1gq32K', 'super_admin', NULL, NULL, 'System Administrator', 'সিস্টেম অ্যাডমিনিস্ট্রেটর', '01700000000', 1),
-(2, 'teacher_halim', 'abdul.halim@mna-idm.edu.bd', '$2b$10$wN0oGsz4O77jP.x75X/zUu3m9H1Jvh9O8oH.Bfv6e9w7Tvh1gq32K', 'teacher', 1, NULL, 'Mowlana Abdul Halim', 'মাওলানা আব্দুল হালিম', '01711223344', 1),
-(3, 'staff_office', 'office@mna-idm.edu.bd', '$2b$10$wN0oGsz4O77jP.x75X/zUu3m9H1Jvh9O8oH.Bfv6e9w7Tvh1gq32K', 'staff', NULL, NULL, 'Madrasha Office Assistant', 'মাদ্রাসা অফিস সহকারী', '01799887766', 1)
+(1, 'admin', 'admin@mna-idm.edu.bd', '$2b$10$s0G6kXhdiH77Je8DjWp9RuRkQl69R4DX.aIX/YP40CLttKJI8bH5S', 'super_admin', NULL, NULL, 'System Administrator', 'সিস্টেম অ্যাডমিনিস্ট্রেটর', '01700000000', 1),
+(2, 'teacher_halim', 'abdul.halim@mna-idm.edu.bd', '$2b$10$s0G6kXhdiH77Je8DjWp9RuRkQl69R4DX.aIX/YP40CLttKJI8bH5S', 'teacher', 1, NULL, 'Mowlana Abdul Halim', 'মাওলানা আব্দুল হালিম', '01711223344', 1),
+(3, 'staff_office', 'office@mna-idm.edu.bd', '$2b$10$s0G6kXhdiH77Je8DjWp9RuRkQl69R4DX.aIX/YP40CLttKJI8bH5S', 'staff', NULL, NULL, 'Madrasha Office Assistant', 'মাদ্রাসা অফিস সহকারী', '01799887766', 1)
 ON DUPLICATE KEY UPDATE `username` = VALUES(`username`);
 
 SET FOREIGN_KEY_CHECKS = 1;

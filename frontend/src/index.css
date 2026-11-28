@@ -8,28 +8,38 @@
   }
 }
 
-/* Custom Print Optimization for ID Cards & Institutional Reports */
+/* Custom Print Optimization for ID Cards, Transcripts & Institutional Reports */
 @media print {
-  body * {
-    visibility: hidden;
-  }
-  
-  #printable-id-card,
-  #printable-id-card * {
-    visibility: visible;
+  @page {
+    size: auto;
+    margin: 10mm;
   }
 
-  #printable-id-card {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Hide app navigation and interactive controls in print */
+  header, aside, nav, button, .modal-backdrop, .print\:hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* Support for ID Card printing directly if window.print is called */
+  #printable-id-card,
+  #printable-teacher-id-card,
+  .printable-card-target {
     box-shadow: none !important;
     border: 1px solid #cbd5e1 !important;
-  }
-
-  header, aside, button, nav {
-    display: none !important;
+    margin: 0 auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   main {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import { PageHeader } from '../components/common/PageHeader';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
@@ -321,7 +321,7 @@ export const Students = () => {
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-slate-400">
                             {student.photo_url ? (
-                              <img src={student.photo_url} alt="" className="w-full h-full object-cover" />
+                              <img src={getAssetUrl(student.photo_url)} alt="" className="w-full h-full object-cover" />
                             ) : (
                               <User className="w-4 h-4 text-slate-300" />
                             )}

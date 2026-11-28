@@ -173,8 +173,73 @@ export class MemoryStore {
     ];
 
     this.subjects = [
+      // Class 1 (Tahfizul Quran Group A)
       {
         id: 1,
+        subject_id_code: 'SUB-HIFZ-001',
+        name_en: 'Quran Memorization & Revision (Dhor)',
+        name_bn: 'হিফজ ও পুনরাবৃত্তি (দোড়)',
+        subject_code: 'HIFZ-001',
+        class_id: 1,
+        assigned_teacher_id: 2,
+        subject_type: 'madrasah_specific',
+        status: 'active',
+        notes: 'Sabak, Sabki, and Amokhta evaluation.'
+      },
+      {
+        id: 2,
+        subject_id_code: 'SUB-HIFZ-002',
+        name_en: 'Hifz Tajweed & Makhraj Rules',
+        name_bn: 'হিফজ তাজবীদ ও মাখরাজ',
+        subject_code: 'HIFZ-002',
+        class_id: 1,
+        assigned_teacher_id: 2,
+        subject_type: 'madrasah_specific',
+        status: 'active',
+        notes: 'Pronunciation and rules of recitation.'
+      },
+      {
+        id: 3,
+        subject_id_code: 'SUB-HIFZ-003',
+        name_en: 'Daily Sunnah & Masayil',
+        name_bn: 'দৈনন্দিন সুন্নত ও মাসআলা',
+        subject_code: 'HIFZ-003',
+        class_id: 1,
+        assigned_teacher_id: 1,
+        subject_type: 'core',
+        status: 'active',
+        notes: 'Fundamental rulings and prophetic manners.'
+      },
+
+      // Class 2 (Nazera Section A)
+      {
+        id: 4,
+        subject_id_code: 'SUB-NAZ-001',
+        name_en: 'Quran Nazera Tilawat',
+        name_bn: 'কুরআন নাজেরা তিলাওয়াত',
+        subject_code: 'NAZ-001',
+        class_id: 2,
+        assigned_teacher_id: 2,
+        subject_type: 'madrasah_specific',
+        status: 'active',
+        notes: 'Fluent sight-reading of the Holy Quran.'
+      },
+      {
+        id: 5,
+        subject_id_code: 'SUB-NAZ-002',
+        name_en: 'Elementary Noorani Qaida & Tajweed',
+        name_bn: 'নূরানী কায়দা ও তাজবীদ শিক্ষা',
+        subject_code: 'NAZ-002',
+        class_id: 2,
+        assigned_teacher_id: 3,
+        subject_type: 'madrasah_specific',
+        status: 'active',
+        notes: 'Letter recognition and phonetic rules.'
+      },
+
+      // Class 3 (Dakhil Class 9)
+      {
+        id: 6,
         subject_id_code: 'SUB-QUR-101',
         name_en: 'Quran Mazid & Tajweed',
         name_bn: 'কুরআন মাজীদ ও তাজবীদ',
@@ -186,7 +251,7 @@ export class MemoryStore {
         notes: 'Compulsory core subject with practical oral recitation.'
       },
       {
-        id: 2,
+        id: 7,
         subject_id_code: 'SUB-HAD-102',
         name_en: 'Hadith Sharif & Usulul Hadith',
         name_bn: 'হাদীস শরীফ ও উসূলে হাদীস',
@@ -198,7 +263,7 @@ export class MemoryStore {
         notes: 'Selected selections from Mishkat al-Masabih.'
       },
       {
-        id: 3,
+        id: 8,
         subject_id_code: 'SUB-ARB-103',
         name_en: 'Arabic 1st Paper (Adab & Qawaid)',
         name_bn: 'আরবি ১ম পত্র (সাহিত্য ও ব্যাকরণ)',
@@ -210,7 +275,7 @@ export class MemoryStore {
         notes: 'Classical Arabic prose, poetry and morphology.'
       },
       {
-        id: 4,
+        id: 9,
         subject_id_code: 'SUB-MTH-104',
         name_en: 'General Mathematics',
         name_bn: 'সাধারণ গণিত',
@@ -222,7 +287,7 @@ export class MemoryStore {
         notes: 'National curriculum board mathematics.'
       },
       {
-        id: 5,
+        id: 10,
         subject_id_code: 'SUB-ENG-105',
         name_en: 'English (Communicative & Grammar)',
         name_bn: 'ইংরেজি',
@@ -234,17 +299,133 @@ export class MemoryStore {
         notes: 'Reading, writing and conversational English.'
       },
       {
-        id: 6,
-        subject_id_code: 'SUB-HIFZ-001',
-        name_en: 'Quran Memorization & Revision (Dhor)',
-        name_bn: 'হিফজ ও পুনরাবৃত্তি (দোড়)',
-        subject_code: 'HIFZ-001',
-        class_id: 1,
-        assigned_teacher_id: 2,
+        id: 11,
+        subject_id_code: 'SUB-FIQ-106',
+        name_en: 'Al-Fiqh 1st Paper (Kuduri)',
+        name_bn: 'আল-ফিকহ ১ম পত্র (কুদূরী)',
+        subject_code: 'FIQ-106',
+        class_id: 3,
+        assigned_teacher_id: 1,
         subject_type: 'madrasah_specific',
         status: 'active',
-        notes: 'Sabak, Sabki, and Amokhta evaluation.'
+        notes: 'Islamic jurisprudence and Hanafi law.'
+      },
+
+      // Class 4 (Dakhil Class 10)
+      {
+        id: 12,
+        subject_id_code: 'SUB-QUR-201',
+        name_en: 'Quran Mazid & Tafsir (Jalalayn)',
+        name_bn: 'কুরআন মাজীদ ও তাফসীর (জালালাইন)',
+        subject_code: 'QUR-201',
+        class_id: 4,
+        assigned_teacher_id: 1,
+        subject_type: 'core',
+        status: 'active',
+        notes: 'Tafsir study for board candidates.'
+      },
+      {
+        id: 13,
+        subject_id_code: 'SUB-ARB-202',
+        name_en: 'Arabic 2nd Paper (Insha & Nahw)',
+        name_bn: 'আরবি ২য় পত্র (ইনশা ও নাহু)',
+        subject_code: 'ARB-202',
+        class_id: 4,
+        assigned_teacher_id: 3,
+        subject_type: 'madrasah_specific',
+        status: 'active',
+        notes: 'Arabic essay writing and advanced grammar.'
+      },
+      {
+        id: 14,
+        subject_id_code: 'SUB-MTH-203',
+        name_en: 'Higher Mathematics',
+        name_bn: 'উচ্চতর গণিত',
+        subject_code: 'MTH-203',
+        class_id: 4,
+        assigned_teacher_id: 4,
+        subject_type: 'elective',
+        status: 'active',
+        notes: 'Geometry, calculus and coordinate math.'
+      },
+      {
+        id: 15,
+        subject_id_code: 'SUB-ENG-204',
+        name_en: 'English 2nd Paper',
+        name_bn: 'ইংরেজি ২য় পত্র',
+        subject_code: 'ENG-204',
+        class_id: 4,
+        assigned_teacher_id: 5,
+        subject_type: 'general',
+        status: 'active',
+        notes: 'Applied grammar and composition.'
+      },
+
+      // Class 5 (Ebtedayee Class 5)
+      {
+        id: 16,
+        subject_id_code: 'SUB-EBT-301',
+        name_en: 'Quran & Tajweed (Ebtedayee)',
+        name_bn: 'কুরআন ও তাজবীদ (ইবতেদায়ী)',
+        subject_code: 'EBT-301',
+        class_id: 5,
+        assigned_teacher_id: 3,
+        subject_type: 'core',
+        status: 'active',
+        notes: 'Primary completion Quran syllabus.'
+      },
+      {
+        id: 17,
+        subject_id_code: 'SUB-EBT-302',
+        name_en: 'Elementary Mathematics',
+        name_bn: 'প্রাথমিক গণিত',
+        subject_code: 'EBT-302',
+        class_id: 5,
+        assigned_teacher_id: 4,
+        subject_type: 'general',
+        status: 'active',
+        notes: 'Primary Board Mathematics.'
+      },
+      {
+        id: 18,
+        subject_id_code: 'SUB-EBT-303',
+        name_en: 'Elementary English',
+        name_bn: 'প্রাথমিক ইংরেজি',
+        subject_code: 'EBT-303',
+        class_id: 5,
+        assigned_teacher_id: 5,
+        subject_type: 'general',
+        status: 'active',
+        notes: 'Ebtedayee board English.'
       }
+    ];
+
+    this.teacherClassAssignments = [
+      // Teacher 1 (Mowlana Abdul Halim) -> Class 4 (Class Teacher), Class 3, Class 1
+      { id: 1, teacher_id: 1, class_id: 4, role: 'class_teacher', academic_year: '2026' },
+      { id: 2, teacher_id: 1, class_id: 3, role: 'subject_teacher', academic_year: '2026' },
+      { id: 3, teacher_id: 1, class_id: 1, role: 'subject_teacher', academic_year: '2026' },
+
+      // Teacher 2 (Hafez Qari Nurul Islam) -> Class 1 (Class Teacher), Class 2 (Class Teacher), Class 3
+      { id: 4, teacher_id: 2, class_id: 1, role: 'class_teacher', academic_year: '2026' },
+      { id: 5, teacher_id: 2, class_id: 2, role: 'class_teacher', academic_year: '2026' },
+      { id: 6, teacher_id: 2, class_id: 3, role: 'subject_teacher', academic_year: '2026' },
+
+      // Teacher 3 (Mowlana Mahbubur Rahman) -> Class 5 (Class Teacher), Class 4, Class 3, Class 2
+      { id: 7, teacher_id: 3, class_id: 5, role: 'class_teacher', academic_year: '2026' },
+      { id: 8, teacher_id: 3, class_id: 4, role: 'subject_teacher', academic_year: '2026' },
+      { id: 9, teacher_id: 3, class_id: 3, role: 'subject_teacher', academic_year: '2026' },
+      { id: 10, teacher_id: 3, class_id: 2, role: 'subject_teacher', academic_year: '2026' },
+
+      // Teacher 4 (Mr. Tariqul Islam) -> Class 3 (Class Teacher), Class 4, Class 5
+      { id: 11, teacher_id: 4, class_id: 3, role: 'class_teacher', academic_year: '2026' },
+      { id: 12, teacher_id: 4, class_id: 4, role: 'subject_teacher', academic_year: '2026' },
+      { id: 13, teacher_id: 4, class_id: 5, role: 'subject_teacher', academic_year: '2026' },
+
+      // Teacher 5 (Ms. Fahmida Sultana) -> Class 3, Class 4, Class 5
+      { id: 14, teacher_id: 5, class_id: 3, role: 'subject_teacher', academic_year: '2026' },
+      { id: 15, teacher_id: 5, class_id: 4, role: 'subject_teacher', academic_year: '2026' },
+      { id: 16, teacher_id: 5, class_id: 5, role: 'subject_teacher', academic_year: '2026' }
     ];
 
     this.families = [

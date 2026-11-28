@@ -24,21 +24,30 @@ const startServer = async () => {
   const startListening = (port) => {
     const srv = http.createServer(app);
 
+    const isSocket = typeof port === 'string' && isNaN(Number(port));
+
     srv.once('error', (err) => {
-      if (err.code === 'EADDRINUSE') {
-        logger.warn(`Port ${port} is already in use (on macOS, port 5000 is occupied by AirPlay Receiver). Retrying on port ${port + 1}...`);
-        startListening(port + 1);
+      if (err.code === 'EADDRINUSE' && !isSocket) {
+        logger.warn(`Port ${port} is already in use. Retrying on port ${Number(port) + 1}...`);
+        startListening(Number(port) + 1);
       } else {
         logger.error('Fatal Server Listen Error:', err);
         process.exit(1);
       }
     });
 
-    srv.listen(port, env.HOST, () => {
-      activeServer = srv;
-      logger.info(`MNA-IDM Server successfully running at http://${env.HOST}:${port}`);
-      logger.info(`API Base URL: http://localhost:${port}/api`);
-    });
+    if (isSocket) {
+      srv.listen(port, () => {
+        activeServer = srv;
+        logger.info(`MNA-IDM Server successfully running on socket: ${port}`);
+      });
+    } else {
+      srv.listen(Number(port), env.HOST, () => {
+        activeServer = srv;
+        logger.info(`MNA-IDM Server successfully running at http://${env.HOST}:${port}`);
+        logger.info(`API Base URL: http://localhost:${port}/api`);
+      });
+    }
   };
 
   startListening(env.PORT);

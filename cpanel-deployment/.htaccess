@@ -1,24 +1,18 @@
 # =====================================================================
 # MNA-IDM Apache 2.4+ / cPanel Configuration (.htaccess)
-# Institution: Mowlavi Nazir Ahmed Ideal Dakhil Madrasha
-# Server: s12018 | Apache 2.4.71 | Linux el9 x86_64
+# Frontend Subdomain: mnaidm.fatmonk.studio
+# Backend API: https://mnaidm-api.printr.store/api
 # =====================================================================
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
-    # 1. Force HTTPS (Production SSL)
+    # 1. Force HTTPS
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # 2. Proxy or route API requests to Node backend (Port 5000 or Passenger)
-    <IfModule mod_proxy.c>
-        RewriteRule ^api/(.*)$ http://127.0.0.1:5000/api/$1 [P,L]
-        RewriteRule ^uploads/(.*)$ http://127.0.0.1:5000/uploads/$1 [P,L]
-    </IfModule>
-
-    # 3. Frontend React SPA: Serve existing files/directories, otherwise index.html
+    # 2. Frontend React SPA: Serve existing files/directories, otherwise index.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.html [L]
@@ -35,7 +29,7 @@
 </IfModule>
 
 # =====================================================================
-# Gzip / Brotli Compression for High Speed
+# Gzip Compression for High Speed
 # =====================================================================
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml

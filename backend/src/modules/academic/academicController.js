@@ -61,7 +61,30 @@ export const getClasses = async (req, res, next) => {
       `;
 
       const [rows] = await pool.execute(sql, params);
-      return apiResponse.success(res, { data: rows });
+
+      // Attach subject teachers teaching in each class
+      const classIds = rows.map(r => r.id);
+      let classTeachersMap = {};
+      if (classIds.length > 0) {
+        const [ctRows] = await pool.execute(
+          `SELECT DISTINCT s.class_id, t.id as teacher_id, t.full_name_en, t.full_name_bn, t.designation
+           FROM subjects s
+           JOIN teachers t ON s.assigned_teacher_id = t.id
+           WHERE s.class_id IN (${classIds.map(() => '?').join(',')})`,
+          classIds
+        );
+        ctRows.forEach(r => {
+          if (!classTeachersMap[r.class_id]) classTeachersMap[r.class_id] = [];
+          classTeachersMap[r.class_id].push(r);
+        });
+      }
+
+      const enrichedRows = rows.map(c => ({
+        ...c,
+        assigned_teachers: classTeachersMap[c.id] || []
+      }));
+
+      return apiResponse.success(res, { data: enrichedRows });
     } else {
       let filtered = [...memoryStore.classes];
       if (search) {
@@ -87,6 +110,19 @@ export const getClasses = async (req, res, next) => {
         ).length;
         const subCount = memoryStore.subjects.filter(sub => sub.class_id === c.id).length;
 
+        // Find all teachers teaching subjects in this class
+        const subjectTeachers = memoryStore.subjects
+          .filter(s => s.class_id === c.id && s.assigned_teacher_id)
+          .map(s => {
+            const tch = memoryStore.teachers.find(tc => tc.id === s.assigned_teacher_id);
+            return tch ? { teacher_id: tch.id, full_name_en: tch.full_name_en, full_name_bn: tch.full_name_bn, designation: tch.designation } : null;
+          })
+          .filter(Boolean);
+
+        const uniqueSubjectTeachers = Array.from(
+          new Map(subjectTeachers.map(item => [item.teacher_id, item])).values()
+        );
+
         return {
           ...c,
           level_name_en: al ? al.name_en : null,
@@ -94,7 +130,8 @@ export const getClasses = async (req, res, next) => {
           teacher_name_en: t ? t.full_name_en : null,
           teacher_name_bn: t ? t.full_name_bn : null,
           active_students_count: activeCount,
-          subjects_count: subCount
+          subjects_count: subCount,
+          assigned_teachers: uniqueSubjectTeachers
         };
       });
 

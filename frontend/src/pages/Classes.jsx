@@ -257,6 +257,19 @@ export const Classes = () => {
                       </span>
                       <span className="text-slate-800 font-semibold">{cls.subjects_count || 0} subjects</span>
                     </div>
+
+                    {cls.assigned_teachers && cls.assigned_teachers.length > 0 && (
+                      <div className="pt-1.5 border-t border-slate-50">
+                        <span className="text-[10px] text-slate-400 block mb-1">Teaching Faculty:</span>
+                        <div className="flex flex-wrap gap-1">
+                          {cls.assigned_teachers.map(t => (
+                            <span key={t.teacher_id} className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bangla">
+                              {t.full_name_bn || t.full_name_en}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 

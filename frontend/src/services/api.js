@@ -1,4 +1,13 @@
-const API_BASE_URL = '/api';
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
+export const getAssetUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+    return path;
+  }
+  const origin = API_BASE_URL.replace(/\/api\/?$/, '');
+  return `${origin}${path.startsWith('/') ? '' : '/'}${path}`;
+};
 
 class ApiService {
   getToken() {
@@ -14,7 +23,8 @@ class ApiService {
   }
 
   async request(endpoint, options = {}) {
-    const url = `${API_BASE_URL}${endpoint}`;
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const url = `${API_BASE_URL}${cleanEndpoint}`;
     const token = this.getToken();
 
     const headers = {
@@ -151,6 +161,46 @@ class ApiService {
     return this.request(`/teachers/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status })
+    });
+  }
+
+  assignTeacherSubject(id, subjectId) {
+    return this.request(`/teachers/${id}/assign-subject`, {
+      method: 'POST',
+      body: JSON.stringify({ subject_id: subjectId })
+    });
+  }
+
+  unassignTeacherSubject(id, subjectId) {
+    return this.request(`/teachers/${id}/unassign-subject/${subjectId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  assignTeacherClass(id, classId, isClassTeacher = false, role = 'subject_teacher') {
+    return this.request(`/teachers/${id}/assign-class`, {
+      method: 'POST',
+      body: JSON.stringify({ class_id: classId, is_class_teacher: isClassTeacher, role })
+    });
+  }
+
+  unassignTeacherClass(id, classId) {
+    return this.request(`/teachers/${id}/unassign-class/${classId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  addTeacherCertificateDirect(id, formData) {
+    return this.request(`/teachers/${id}/certificates`, {
+      method: 'POST',
+      body: formData
+    });
+  }
+
+  addTeacherDisciplinaryDirect(id, data) {
+    return this.request(`/teachers/${id}/disciplinary`, {
+      method: 'POST',
+      body: JSON.stringify(data)
     });
   }
 
